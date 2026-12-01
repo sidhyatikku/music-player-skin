@@ -1,11 +1,6 @@
-import { DeviceCarousel } from "@/components/device-carousel"
-import { GradientBackground } from "@/components/gradient-background"
+import { ShelfApp } from '@/components/shelf/shelf-app'
+import { getAlbumSummaries } from '@/lib/albums'
 
-export default function Home() {
-  return (
-    <main className="relative h-screen w-full overflow-hidden bg-[#1a1a1a] flex items-center justify-center">
-      <GradientBackground />
-      <DeviceCarousel />
-    </main>
-  )
+export default function Page() {
+  return <ShelfApp albums={getAlbumSummaries()} />
 }
