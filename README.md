@@ -1,199 +1,183 @@
 <div align="center">
 
-# Sid's Record Shelf
+# Music Player Skin
 
-**A skeuomorphic, iOS 6–inspired music library for browsing a 1,973-album collection — as vinyl, cassettes, CDs, or a digital grid — with 30-second song previews from Deezer.**
+**A tiny time machine for your music library.** Browse a collection of **1,970 albums by 1,277 artists** through four lovingly recreated portable players — then press play for a 30-second Deezer preview.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-![Deezer](https://img.shields.io/badge/Previews-Deezer-A238FF?logo=deezer&logoColor=white)
-![Deploy](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
+![Audio previews](https://img.shields.io/badge/Audio-Deezer_previews-A238FF?logo=deezer&logoColor=white)
 
-![Vinyl shelf](docs/images/vinyl.png)
+<br />
+
+![The iPod Classic skin showing its artist browser, click wheel, and carousel controls](docs/images/ipod-classic-library.png)
+
+*Pick a familiar device. Find a record. Let the wheel do the rest.*
 
 </div>
 
 ---
 
-## Contents
+## Inside the player
 
-- [What it does](#what-it-does)
-- [Screenshots](#screenshots)
-- [Quick start](#quick-start)
-- [How it works](#how-it-works)
-- [Project structure](#project-structure)
-- [Adding your own albums](#adding-your-own-albums)
-- [Documentation](#documentation)
-- [Contributing](#contributing)
+| Browse | Listen | Switch skins |
+| --- | --- | --- |
+| Explore 1,970 album entries, grouped into artist and album menus. | Play short Deezer previews in one shared player, with progress, pause, previous, and next. | Move between four distinct hardware-inspired interfaces without losing your place. |
 
-## What it does
+### The collection, reimagined
 
-Sid's Record Shelf turns a music collection into a wooden bookcase you can browse like a real one.
+The app opens on the **iPod Classic**, with the full catalog arranged as a familiar nested menu: **Artists → Albums → Songs → Now Playing**. Album details and tracks load when you need them, while the library screen stays focused on browsing.
 
-| Feature | Description |
-| --- | --- |
-| **Four shelf formats** | Switch between **Vinyl**, **Cassette**, **CD**, and **Digital** with an iOS 6–style segmented control. Each format has its own spines, cases, and hover physics. |
-| **A–Z sections** | Albums are sorted by artist, then release date, and grouped under lettered tabs. |
-| **Pull-out hover** | Hover a spine to pull the record, tape, or case off the shelf and tilt it toward you. Items near a shelf edge stay inside the bookcase, and a held item stays put while you move onto it to click. |
-| **Album detail view** | Click any item to open a dialog with cover art, the matching format stage (a record sliding from its sleeve, a cassette, a CD peeking from its jewel case), metadata, genres, ratings, and the full tracklist. |
-| **30-second previews** | Tracks are matched to Deezer on the server and played through a skeuomorphic player with seek, volume, shuffle, and next/previous. |
-| **Clear preview states** | A loader shows while previews are fetched from Deezer. Songs without a preview are marked **No preview** and skipped automatically. |
-| **Search** | Search by **artist, album, or song name**. A song match shows the album that contains it on the shelf. |
-| **Shuffle** | Open a random album from the collection. |
+### Four pocket-sized interfaces
+
+- **iPod Classic** — monochrome menu, tactile click wheel, center select, and volume ring.
+- **iPod Nano 6** — compact touchscreen-style playback display.
+- **Nokia 3310** — keypad-era hardware with a pixel-inspired music screen.
+- **Sony Walkman** — a vivid, dedicated music-player skin.
+
+The carousel changes the hardware around the player; playback and the current selection remain shared.
+
+### Preview playback, thoughtfully handled
+
+- Deezer matches are looked up on the server when an album is opened.
+- Track titles are paired with local track metadata; fresh preview URLs are requested as needed.
+- Previews are short clips, not full-track streaming. Availability depends on Deezer and region.
+- If an audio URL fails, the app attempts a fresh resolver URL and continues through the queue when playback cannot continue.
+- No Deezer API key or account is needed.
 
 ## Screenshots
 
-| Cassette | CD |
-| :---: | :---: |
-| ![Cassette view](docs/images/cassette.png) | ![CD view](docs/images/cd.png) |
-| **Digital** | **Album detail** |
-| ![Digital view](docs/images/digital.png) | ![Album detail with player](docs/images/album-detail.png) |
+The screenshots below show real app states captured from the running project.
 
-<details>
-<summary><strong>Song search</strong></summary>
+<table>
+  <tr>
+    <td align="center" width="50%"><strong>iPod Classic · artists</strong><br /><img src="docs/images/ipod-classic-library.png" alt="iPod Classic displaying the artist list on its screen" width="360" /></td>
+    <td align="center" width="50%"><strong>iPod Classic · albums</strong><br /><img src="docs/images/ipod-classic-albums.png" alt="iPod Classic showing the selected artist's albums and release years" width="360" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>iPod Classic · songs</strong><br /><img src="docs/images/ipod-classic-songs.png" alt="iPod Classic showing the selected album's track list" width="360" /></td>
+    <td align="center"><strong>iPod Classic · now playing</strong><br /><img src="docs/images/ipod-classic-now-playing.png" alt="iPod Classic showing album artwork, track information, and playback progress" width="360" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Nokia 3310 · now playing</strong><br /><img src="docs/images/nokia-3310-now-playing.png" alt="Nokia 3310-inspired player showing the current song on a pixel-style screen" width="360" /></td>
+    <td align="center"><strong>iPod Nano · now playing</strong><br /><img src="docs/images/ipod-nano-now-playing.png" alt="iPod Nano-inspired player with artwork and transport controls" width="360" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><strong>Sony Walkman · now playing</strong><br /><img src="docs/images/walkman-now-playing.png" alt="Sony Walkman-inspired pink music player showing track information and equalizer bars" width="360" /></td>
+  </tr>
+</table>
 
-Searching for a song (here, <code>a&amp;t</code>) narrows the shelf to the album that contains it.
+## Try it locally
 
-![Song search](docs/images/song-search.png)
+### Requirements
 
-</details>
-
-## Quick start
-
-### Prerequisites
-
-- **Node.js 20.9+** (required by Next.js 16)
-- **pnpm** (the repo pins its version in `package.json` → `packageManager`; enable it with `corepack enable`)
-
-### Run locally
+- **Node.js 20.9 or newer**
+- **pnpm** (the project pins its package-manager version)
 
 ```bash
-git clone https://github.com/sidhyatikku/record-company.git
-cd record-company
+git clone https://github.com/sidhyatikku/music-player-skin.git
+cd music-player-skin
 pnpm install
 pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Scripts
+### Useful commands
 
-| Command | What it does |
+| Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Start the development server (Turbopack) |
-| `pnpm build` | Create a production build |
-| `pnpm start` | Serve the production build |
+| `pnpm dev` | Start the Next.js development server. |
+| `pnpm build` | Create a production build. |
+| `pnpm start` | Serve the production build. |
+| `pnpm build:library` | Rebuild the catalog manifest and optimized cover images from the source album folders. |
 
-### Environment variables
+No environment variables are required for local development. The preview API uses Deezer's public endpoints.
 
-**None are required.** Deezer's public API needs no key, and all album data ships with the repo.
+## How to use it
 
-### Deploy
+1. **Choose a device.** Use the carousel arrows beneath the player.
+2. **Browse artists.** The Classic starts on the artist list. Use the click wheel to move the selection.
+3. **Select an artist, then an album.** Album details and the track list are loaded on demand.
+4. **Choose a song.** The display changes to Now Playing and audio starts when a preview is available.
+5. **Control playback.** Use the device's transport controls for play/pause and track navigation. On the Classic, press **Menu** to return to the previous list and use the click wheel for volume.
 
-The app is a standard Next.js project, so it deploys to [Vercel](https://vercel.com/new) with no extra configuration.
+See the [Player guide](docs/PLAYER_GUIDE.md) for the complete navigation map, control notes, and playback states.
 
-## How it works
+## Under the hood
 
 ```mermaid
 flowchart LR
-  subgraph Browser
-    UI[Shelf UI<br/>Vinyl · Cassette · CD · Digital]
-    Dialog[Album dialog<br/>+ player]
-  end
-
-  subgraph "Next.js server"
-    Albums["/api/albums/[id]"]
-    Search["/api/search"]
-    DzAlbum["/api/deezer/album"]
-    Preview["/api/preview"]
-    Data[(data/library.json<br/>built from data/albums/)]
-  end
-
+  Browser[Device skins + shared playback context]
+  Summary[Server-rendered album summaries]
+  Details[GET /api/albums/:id]
+  Match[GET /api/deezer/album]
+  Resolver[GET /api/preview]
+  Data[(data/library.json)]
   Deezer[(Deezer public API)]
-  CDN[(Deezer audio CDN<br/>*.dzcdn.net)]
+  Audio[(Deezer preview CDN)]
 
-  UI -->|song search| Search --> Data
-  UI -->|open album| Dialog
-  Dialog --> Albums --> Data
-  Dialog -->|match tracks| DzAlbum --> Deezer
-  Dialog -->|play / refresh expired URL| Preview --> Deezer
-  Preview -.302 redirect.-> CDN
-  Dialog -->|audio stream| CDN
+  Summary --> Data
+  Browser -->|open album| Details --> Data
+  Browser -->|match album tracks| Match --> Deezer
+  Browser -->|play / resolve preview| Resolver --> Deezer
+  Browser -->|audio| Audio
 ```
 
-1. **Collection data.** `pnpm build:library` reads the per-artist folders in `data/albums/`, writes the manifest `data/library.json` and web-sized covers in `public/covers/`. `lib/albums.ts` loads that manifest at runtime.
-2. **Shelf rendering.** `components/shelf/` renders the bookcase for the selected format, grouped into A–Z sections.
-3. **Track matching.** When an album opens, `/api/deezer/album` finds the album on Deezer and returns each track's preview URL, or `null` when Deezer has none.
-4. **Playback.** `use-album-player.ts` drives a single `<audio>` element. If a signed preview URL has expired, it asks `/api/preview` for a fresh one. Tracks with no preview are marked unavailable and skipped.
+The catalog manifest is read on the server. The browser receives compact summaries for the initial experience and requests a full album record only when it is opened. A single native audio element is shared across all device skins.
 
-See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the full breakdown.
+For component boundaries, data flow, and preview resolution, see [Architecture](docs/ARCHITECTURE.md). For route parameters and response examples, see the [API reference](docs/API.md).
 
-## Project structure
+## Project map
 
 ```text
-.
-├── app/
-│   ├── api/
-│   │   ├── albums/[id]/route.ts   # Full album record by id
-│   │   ├── deezer/album/route.ts  # Match an album on Deezer, list track previews
-│   │   ├── preview/route.ts       # Resolve one track's preview → 302 to Deezer CDN
-│   │   └── search/route.ts        # Song-name search across tracklists
-│   ├── globals.css                # Tailwind v4 + design tokens
-│   ├── shelf.css                  # Bookcase, vinyl, dialog, player styles
-│   ├── formats.css                # Cassette, CD, digital styles
-│   ├── layout.tsx
-│   └── page.tsx
-├── components/
-│   ├── shelf/                     # All shelf, dialog, and player components
-│   └── ui/                        # shadcn/ui primitives
-├── data/
-│   ├── albums/
-│   │   ├── Album Info/<Artist>/   # Album metadata (JSON), one folder per artist
-│   │   └── Album Art/<Artist>/    # Original artwork (Git LFS)
-│   └── library.json               # Generated manifest (pnpm build:library)
-├── scripts/
-│   └── build-library.mjs          # Builds the manifest + WebP covers
-├── lib/
-│   ├── albums.ts                  # Collection builder, sorting, search
-│   └── types.ts                   # Shared types
-├── public/
-│   ├── covers/<Artist>/           # Generated WebP artwork
-│   └── textures/wood.png          # Shelf texture
-└── docs/                          # Project documentation
+app/
+├── api/                    # Album detail and Deezer preview routes
+├── layout.tsx              # App metadata and root layout
+└── page.tsx                # Device carousel entry point
+components/
+├── device-carousel.tsx     # Device selection and shared playback provider
+├── ipod-classic.tsx        # Classic hardware shell and click-wheel controls
+├── ipod-display.tsx        # Artists, albums, songs, and now-playing screens
+├── ipod-nano-6.tsx         # Nano skin
+├── nokia-3310.tsx          # Nokia skin
+├── sony-walkman-nw-a1000.tsx # Walkman skin
+└── audio-visualizer.tsx    # Playback visualization
+contexts/
+└── music-playback-context.tsx # Catalog loading, shared state, and audio element
+data/
+└── library.json            # Generated album manifest
+lib/
+├── albums.ts               # Server-side catalog loading and summaries
+└── music-library.ts        # Artist / album view model for the device menus
+docs/
+├── images/                 # README screenshots
+├── API.md                  # Route reference
+├── ARCHITECTURE.md         # System overview
+└── PLAYER_GUIDE.md         # Navigation and playback states
 ```
-
-## Adding your own albums
-
-1. Save the album's metadata as `data/albums/Album Info/<Artist>/<Album title>.json`.
-2. Save its artwork with the same name under `data/albums/Album Art/<Artist>/`.
-3. Run `pnpm build:library`.
-
-The schema and a full walkthrough are in **[docs/ADDING_ALBUMS.md](docs/ADDING_ALBUMS.md)**.
 
 ## Documentation
 
-| Doc | Covers |
+| Guide | What it covers |
 | --- | --- |
-| [Architecture](docs/ARCHITECTURE.md) | Data flow, components, player state machine, hover mechanics |
-| [API reference](docs/API.md) | Every route handler, its parameters, and responses |
-| [Adding albums](docs/ADDING_ALBUMS.md) | Album JSON schema and how to register new records |
-| [Contributing](CONTRIBUTING.md) | Branching, commits, and pull request checklist |
-| [Changelog](CHANGELOG.md) | Notable changes |
-
-## Contributing
-
-Contributions are welcome. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** before opening a pull request.
+| [Player guide](docs/PLAYER_GUIDE.md) | Device carousel, menu flow, controls, and playback states |
+| [Architecture](docs/ARCHITECTURE.md) | Catalog, components, audio lifecycle, and server routes |
+| [API reference](docs/API.md) | Album and Deezer route inputs, outputs, caching, and validation |
+| [Adding albums](docs/ADDING_ALBUMS.md) | Source catalog format and rebuilding the manifest |
+| [Contributing](CONTRIBUTING.md) | Contribution workflow and pull request checklist |
+| [Changelog](CHANGELOG.md) | Project updates |
 
 ## Acknowledgements
 
-- Song previews come from the [Deezer API](https://developers.deezer.com/api). Previews are 30-second clips; availability depends on Deezer's licensing per track and region.
-- Album metadata comes from [MusicBrainz](https://musicbrainz.org/) and the sources linked in each album file.
-- Visual direction is inspired by the wooden bookshelves of iOS 6.
+The album catalog and artwork are maintained with their respective source references in the collection. Short music previews are provided by [Deezer](https://developers.deezer.com/api), subject to track and regional availability. The device interfaces are nostalgic tributes to classic portable-player design.
+
+<div align="center">
 
 ---
 
-<div align="center">
-<sub>Built with Next.js · Made for record collectors</sub>
+<sub>Made for the joy of browsing music.</sub>
+
 </div>

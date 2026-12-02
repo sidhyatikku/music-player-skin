@@ -1,6 +1,8 @@
 # Adding albums
 
-The library is built from two parallel folder trees under `data/albums/`, one folder per artist:
+The committed catalog is generated from artist-specific metadata and artwork folders. Metadata is the source of track names and playback order; artwork-only entries can be browsed, but do not contain tracks to play.
+
+## Source layout
 
 ```text
 data/albums/
@@ -8,74 +10,84 @@ data/albums/
 │   └── 21 Savage/
 │       ├── i am - i was.json
 │       └── Issa Album.json
-└── Album Art/            # stored with Git LFS
+└── Album Art/
     └── 21 Savage/
         ├── i am - i was.jpg
         └── Issa Album.jpg
 ```
 
-An album's info file and artwork file share the same artist folder and file name, differing only by extension. The shelf sorts by artist, then release date, automatically.
+Metadata and artwork should use the same artist folder and filename stem. Supported artwork extensions are `.jpg`, `.jpeg`, `.png`, and `.webp`. Large source artwork is tracked with Git LFS; optimized WebP covers are generated for the app.
 
-## 1. Add the metadata
+## Album metadata
 
-Create `data/albums/Album Info/<Artist>/<Album title>.json`:
+Add a JSON file under `data/albums/Album Info/<Artist>/<Album title>.json`:
 
 ```json
 {
-  "title": "i am > i was",
-  "artist": "21 Savage",
-  "year": 2018,
-  "release_date": "2018-12-21",
+  "title": "Example Album",
+  "artist": "Example Artist",
+  "year": 2024,
+  "release_date": "2024-01-12",
   "type": "Album",
-  "description": "I Am > I Was is the second solo studio album by rapper 21 Savage…",
-  "genres": ["hip hop", "trap"],
-  "rating": { "value_out_of_5": 4, "votes": 4 },
+  "description": "Optional album description.",
+  "genres": ["indie pop"],
+  "rating": { "value_out_of_5": 4, "votes": 12 },
   "links": {
-    "musicbrainz": "https://musicbrainz.org/release-group/…",
-    "wikipedia": "https://en.wikipedia.org/wiki/…"
+    "musicbrainz": "https://musicbrainz.org/release-group/example"
   },
-  "tracklist": { "source": "musicbrainz", "total_tracks": 15, "…": "…" }
+  "tracklist": {
+    "source": "musicbrainz",
+    "total_tracks": 2,
+    "total_length": "6:18",
+    "discs": [
+      {
+        "disc": 1,
+        "format": "Digital Media",
+        "title": null,
+        "tracks": [
+          { "number": "1", "title": "Opening Track", "length": "3:04" },
+          { "number": "2", "title": "Second Track", "length": "3:14" }
+        ]
+      }
+    ]
+  }
 }
 ```
 
 | Field | Required | Notes |
 | --- | :---: | --- |
-| `title` | yes | Used for display and Deezer matching |
-| `artist` | yes | Used for sorting, the A–Z section, and Deezer matching |
-| `year` / `release_date` | | Secondary sort key within an artist |
-| `type` | | e.g. `Album`, `EP`, `Single` |
-| `description` | | Shown in the **About** panel |
-| `genres` | | Rendered as pills |
-| `rating` | | Star rating and vote count |
-| `links` | | External references. Spotify links and IDs are stripped by the build. |
-| `tracklist` | | MusicBrainz-shaped tracklist |
+| `title` | Yes | Album title shown in the device menu and used to match previews. |
+| `artist` | Yes | Artist name shown in the menu and used for Deezer matching. |
+| `year` | No | Release year displayed by the player. |
+| `release_date` | No | Used as the more precise sort value when present. |
+| `type` | No | Album, EP, single, or another release type. |
+| `description`, `genres`, `rating` | No | Optional catalog details. |
+| `links` | No | HTTPS source references. Spotify-specific keys and URLs are removed by the builder. |
+| `tracklist` | No | A list of discs and ordered track entries. Without it, the album has no playable song list. |
 
-> **Tip:** Keep `title` and `artist` close to how they appear on Deezer. The matcher ignores case, accents, punctuation, and bracketed suffixes like "(Deluxe)", but very different spellings won't match.
+Each track needs a `title`; `number` and `length` are recommended. The builder also accepts an optional Deezer track ID and preview metadata in its source track format. Deezer lookups at runtime provide fresh preview URLs, so do not rely on URLs saved in local metadata staying valid.
 
-## 2. Add the cover
+## Add cover artwork
 
-Save square artwork (`.jpg`, `.jpeg`, `.png` or `.webp`) to `data/albums/Album Art/<Artist>/<Album title>.<ext>`, using the same name as the info file. Albums without artwork are drawn with a generated palette.
+Place a square cover image at `data/albums/Album Art/<Artist>/<Album title>.<ext>`. If the metadata uses a different artwork filename, set `cover_file` to the artwork path relative to `data/albums/` (for example `Album Art/Example Artist/Example Cover.jpg`).
 
-## 3. Rebuild the library
+## Regenerate the manifest and covers
+
+Make sure Git LFS artwork is present, then run:
 
 ```bash
-git lfs pull          # fetch artwork if you cloned without LFS
+git lfs pull
+pnpm install
 pnpm build:library
 ```
 
-`scripts/build-library.mjs`:
+The builder reads album JSON and artwork, then updates:
 
-- reads every info file and strips Spotify IDs, URLs and tokens from it,
-- converts each cover to a web-sized WebP in `public/covers/<Artist>/<Album title>.webp`,
-- writes the manifest `data/library.json`, which `lib/albums.ts` loads at runtime.
+- `data/library.json` — compact catalog manifest used by the app.
+- `public/covers/<Artist>/<Album>.webp` — optimized, 600px maximum covers.
 
-Commit the updated info files, `data/library.json` and `public/covers/`.
+The builder also sanitizes source metadata by removing Spotify-specific keys and URLs from album JSON. Review the resulting diff before committing. Keep the source metadata, generated manifest, and generated cover files together in the same change.
 
-## 4. Check it
+## Verify the entry
 
-Run `pnpm dev` and then:
-
-- [ ] The album appears under the right letter on the shelf
-- [ ] Searching its title, artist, or a song name finds it
-- [ ] The detail dialog shows metadata, cover and tracklist
-- [ ] Previews load. Tracks Deezer doesn't carry show **No preview**.
+Run `pnpm dev`, then browse to the artist and album on a device skin. Confirm the cover and year appear, the album opens to the expected track list, and selecting a song attempts a Deezer preview. Preview coverage varies by track and region; an unavailable preview does not mean the album metadata failed to load.

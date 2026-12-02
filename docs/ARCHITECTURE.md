@@ -1,125 +1,136 @@
 # Architecture
 
-This document explains how Sid's Record Shelf is put together: where the data comes from, how the shelf renders, and how song previews are found and played.
+Music Player Skin is a Next.js App Router application built around one catalog, a shared playback state, and four independently styled device shells.
 
 ## Stack
 
 | Layer | Choice |
 | --- | --- |
-| Framework | Next.js 16 (App Router, Turbopack) |
-| UI | React 19, Tailwind CSS v4, hand-written skeuomorphic CSS, shadcn/ui primitives |
-| Icons | lucide-react |
-| Data fetching | SWR on the client, Route Handlers on the server |
-| Audio | A single native `<audio>` element |
-| Previews | Deezer public API (no key required) |
+| Framework | Next.js 16 App Router |
+| UI | React 19, TypeScript, Tailwind CSS 4, custom CSS and gradients |
+| Device navigation | React state in `DeviceCarousel` and `MusicPlaybackProvider` |
+| Catalog | Committed `data/library.json`, loaded by server code |
+| Audio | One native `<audio>` element, wrapped by the playback context |
+| Preview source | Deezer public API and its preview CDN (no API key) |
 | Analytics | `@vercel/analytics` |
 
-## Data model
+## System map
 
-### The collection
+```mermaid
+flowchart TB
+  Page[app/page.tsx]
+  Carousel[DeviceCarousel]
+  Provider[MusicPlaybackProvider]
+  Skins[iPod Classic · iPod Nano · Nokia · Walkman]
+  Catalog[lib/albums.ts]
+  Manifest[(data/library.json)]
+  AlbumRoute[/api/albums/:id]
+  MatchRoute[/api/deezer/album]
+  PreviewRoute[/api/preview]
+  Deezer[(Deezer API)]
+  CDN[(Deezer preview CDN)]
 
-The source of truth is two per-artist folder trees: `data/albums/Album Info/<Artist>/<Title>.json` for metadata and `data/albums/Album Art/<Artist>/<Title>.<ext>` for artwork (stored with Git LFS).
-
-`scripts/build-library.mjs` (`pnpm build:library`) turns them into:
-
-- `data/library.json`, a manifest of every album with its info path and cover URL, and
-- `public/covers/<Artist>/<Title>.webp`, web-sized covers.
-
-It also strips Spotify IDs, URLs and tokens from the info files. At runtime `lib/albums.ts` reads the manifest and info files on the server. Albums without artwork get a generated palette.
-
-The collection is sorted with the `#` section (names that don't start with A–Z) first, then by artist and release date. `groupBySection` in `components/shelf/views.ts` turns the sorted list into contiguous sections.
-
-### Summary vs. full album
-
-- **`AlbumSummary`** has just enough to draw a spine or cover: id, title, artist, palette, cover, section. The whole shelf uses summaries.
-- **`Album`** is the full record: description, genres, rating, links, and tracklist. The dialog loads it on demand from `/api/albums/[id]`.
-
-Keeping the shelf on summaries keeps the initial payload small even with nearly 2,000 items.
-
-### Search
-
-`searchSongs(q)` in `lib/albums.ts` normalizes the query and scans every tracklist. `/api/search` returns `{ id, song }` matches. The header merges them with the client-side artist and album filter, so a song hit shows its album on the shelf.
-
-## Component map
-
-```text
-ShelfApp                     state: view, query, selected album
-├── ShelfHeader              title, count, ViewToggle, search, shuffle
-├── Bookcase                 vinyl shelf (RecordSpine × N, SectionDivider)
-├── CassetteRack             cassette shelf
-├── CdRack                   CD shelf
-├── DigitalGallery           cover grid
-└── AlbumDialog              <dialog>, loads the full album
-    ├── FormatStage          vinyl / cassette / CD / digital stage art
-    ├── PlayerControls       transport, seek, volume, status line
-    └── AlbumDetails         metadata, genres, rating, tracklist
+  Page -->|album summaries| Carousel
+  Carousel --> Provider
+  Provider --> Skins
+  Catalog --> Manifest
+  Page --> Catalog
+  Provider -->|request album details| AlbumRoute --> Catalog
+  Provider -->|find matching tracks| MatchRoute --> Deezer
+  Provider -->|resolve / retry preview| PreviewRoute --> Deezer
+  Provider -->|audio playback| CDN
 ```
 
-All of these live in `components/shelf/`. `use-album-player.ts` holds the playback logic and is shared by `PlayerControls` and `AlbumDetails`.
+## Catalog and loading strategy
 
-## Song previews
+`lib/albums.ts` reads `data/library.json` on the server and caches the parsed catalog for the process lifetime. `getAlbumSummaries()` returns only the fields needed to build artist and album menu entries. The initial view model groups these summaries by artist; album tracklists are not expanded into the client until an album is selected.
 
-### 1. Matching an album on Deezer
+The full album endpoint, `GET /api/albums/[id]`, returns a single catalog record. The playback context then asks `GET /api/deezer/album` for Deezer track matches. Requests are deduplicated while in flight and loaded album details are cached for the current page session.
 
-When the dialog opens a real album, it requests:
+The `data/library.json` manifest is generated from the source album metadata and cover-art trees. Run `pnpm build:library` after changing that source. The current committed manifest contains 1,970 album entries across 1,277 artist names.
+
+## Component responsibilities
 
 ```text
-GET /api/deezer/album?artist=<artist>&title=<title>
+app/page.tsx
+└── DeviceCarousel
+    └── MusicPlaybackProvider
+        ├── IPodClassic
+        │   ├── IPodDisplay        # Artists → Albums → Songs → Now Playing
+        │   └── ClickWheel          # browse, select, back, transport, volume
+        ├── IPodNano6
+        ├── Nokia3310
+        ├── SonyWalkmanNWA1000
+        └── <audio>                # shared by every device skin
 ```
 
-The route searches Deezer for `artist:"…" album:"…"`, scores the candidates (exact normalized title, then matching artist, then `record_type === 'album'`, then track count), and fetches the winner's tracklist.
+- `DeviceCarousel` owns the active device and the animated carousel transition.
+- `MusicPlaybackProvider` owns the catalog view model, current navigation, selected track, play state, volume, and the audio element.
+- Device components present the shared state using different hardware metaphors and controls.
+- `IPodDisplay` renders the Classic's artist, album, song, and Now Playing screens.
+- `lib/music-library.ts` adapts album summaries into artist and album menu entries.
+- `lib/albums.ts` provides server-side catalog summaries and album lookup.
 
-- The **album search** is cached for a day, because Deezer album ids never change.
-- The **tracklist** is always fetched fresh, because preview URLs are signed and expire.
-- Only `https://*.dzcdn.net` URLs are accepted as previews. Anything else becomes `null`.
-
-The player then pairs each local track with a Deezer track by normalized title and position.
-
-### 2. Playing a track
-
-`use-album-player.ts` keeps one `<audio>` element and exposes `status`, `currentIndex`, `progress`, `volume`, `shuffle`, and per-track availability.
+## Playback lifecycle
 
 ```mermaid
 stateDiagram-v2
-  [*] --> loadingPreviews: dialog opens
-  loadingPreviews --> idle: Deezer tracks matched
-  idle --> buffering: play / select track
-  buffering --> playing: canplay
-  playing --> paused: pause
-  paused --> playing: play
-  playing --> buffering: next / previous / ended
-  buffering --> refreshing: audio error (URL expired?)
-  refreshing --> buffering: /api/preview returns a fresh URL
-  refreshing --> unavailable: no preview found
-  unavailable --> buffering: play skips to next available track
+  [*] --> Artists
+  Artists --> Albums: select artist
+  Albums --> Songs: select album / load record
+  Songs --> NowPlaying: select song
+  NowPlaying --> Paused: pause
+  Paused --> NowPlaying: play
+  NowPlaying --> NowPlaying: next / previous
+  NowPlaying --> NextTrack: preview ends or fails
+  NextTrack --> NowPlaying: next playable track
+  NextTrack --> Paused: queue has no playable track
+  NowPlaying --> Songs: back to track list
+  Songs --> Albums: back to albums
+  Albums --> Artists: back to artists
 ```
 
-- **Loading.** While `/api/deezer/album` is in flight, the status line reads "Finding 30-second previews on Deezer…", the play button shows a spinner, and the tracklist header shows a loading banner.
-- **Expired URLs.** If playback fails, the hook calls `/api/preview` once for that track. The route redirects (302) to a fresh CDN URL.
-- **Unavailable tracks.** A track with no preview is dimmed, tagged **No preview**, and the player shows a notice instead of playing. Pressing play or next skips to the next track that has a preview.
+Track lookup and playback are separate steps:
 
-## Shelf hover mechanics
+1. When an album is selected, the context fetches its local metadata and requests Deezer matches.
+2. Tracks are paired by normalized title, with position as a fallback when the lists have matching lengths.
+3. The audio element plays the matched preview URL when available. If there is no match, it can use `/api/preview` to resolve a fresh URL from the track and album metadata.
+4. If playback errors on a matched URL, the context tries its resolver fallback once. Ended or unavailable audio advances through the current album and then the catalog queue when a playable track is found.
 
-Every format uses the same idea: a thin spine sits on the shelf, and on hover a 3D-transformed face swings out.
+The previews are short licensed clips (typically 30 seconds), not full-track playback. Deezer can return no preview for a track or region.
 
-- **Edge awareness.** Lifted items are positioned so they stay inside the bookcase. In the CD rack, which swings cases sideways, each slot gets a `data-side` attribute from its position in the row, and the case opens toward the middle of the shelf.
-- **Hover bridge.** A lifted item extends an invisible, flat hit area (`.cd-slot:hover::after` for CDs) over the swung-out face and the gap between it and the spine. Moving the cursor from the spine onto the face keeps the hover, so the item stays held and can be clicked. Without it, the pointer would cross neighboring spines and the item would drop back.
-- **Reduced motion.** Transitions are short and respect `prefers-reduced-motion`.
+## API routes
 
-## Styling
+| Route | Responsibility |
+| --- | --- |
+| `GET /api/albums/[id]` | Return the full local album record. |
+| `GET /api/deezer/album` | Match an album and return fresh Deezer track metadata and preview URLs. |
+| `GET /api/preview` | Resolve one track's preview URL and redirect to the Deezer CDN. |
+| `GET /api/search` | Search catalog track titles and return matching album IDs. |
 
-- `app/globals.css` holds Tailwind v4 setup and design tokens.
-- `app/shelf.css` covers the bookcase, vinyl spines, the dialog, the player, and the tracklist.
-- `app/formats.css` covers cassette, CD, and digital formats and their stages.
-- The wood texture is `public/textures/wood.png`. Gloss, bevels, and shadows are CSS gradients and box-shadows, with no image sprites.
+All endpoints are read-only and require no credentials. Input is bounded and cleaned; numeric Deezer IDs are validated, and preview URLs are accepted only from HTTPS `*.dzcdn.net` hosts. Album search results can be cached because album IDs are stable; signed preview tracklists are fetched without caching.
 
-## Caching summary
+See the [API reference](API.md) for parameters, response examples, and cache behavior.
 
-| Resource | Where | Lifetime |
-| --- | --- | --- |
-| Deezer album search | Next.js data cache | 24 h |
-| Deezer tracklist | not cached | — |
-| `/api/preview` lookups | Next.js data cache | 30 min |
-| `/api/preview` redirect | browser (`private`) | 15 min |
-| `/api/search` responses | HTTP cache | 5 min, then stale-while-revalidate for 1 day |
-| Full album records | SWR (client) | session |
+## Source layout
+
+```text
+app/                         App Router page, metadata, and route handlers
+components/                  Device skins, carousel, and player controls
+contexts/                    Shared music playback state
+hooks/                       Device and click-wheel interaction helpers
+lib/                         Catalog, models, analytics, and shared utilities
+data/library.json            Generated album manifest
+public/covers/               Optimized album artwork
+public/                       Static player assets and icons
+docs/                         Project and contributor documentation
+```
+
+## Local setup
+
+```bash
+pnpm install
+pnpm dev
+```
+
+To regenerate the committed catalog from its source metadata and artwork, see [Adding albums](ADDING_ALBUMS.md). No API keys or environment variables are needed for the local app or Deezer preview routes.
