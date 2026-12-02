@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { IPodDisplay } from "./ipod-display"
 import { ClickWheel } from "./click-wheel"
-import { musicLibrary, type Artist, type Album, type Song } from "@/lib/music-library"
+import type { Artist, Album, Song } from "@/lib/music-library"
 import { useMusicPlayback } from "@/contexts/music-playback-context"
 import { useClickWheelSound } from "@/hooks/use-click-wheel-sound"
 import {
@@ -19,7 +19,7 @@ export function IPodClassic({
   isActive = true,
   deviceName = "iPod Classic",
 }: { isActive?: boolean; deviceName?: string }) {
-  const { navigation, setNavigation, selectedIndex, setSelectedIndex, isPlaying, setIsPlaying, volume, setVolume } =
+  const { navigation, setNavigation, selectedIndex, setSelectedIndex, isPlaying, setIsPlaying, volume, setVolume, musicLibrary } =
     useMusicPlayback()
 
   const { playClick } = useClickWheelSound()

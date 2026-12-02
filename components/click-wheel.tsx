@@ -165,6 +165,7 @@ export function ClickWheel({
           {/* Menu Button - Top with embossed text */}
           <button
             onClick={onMenu}
+            aria-label="Menu"
             className="absolute top-4 left-1/2 -translate-x-1/2 text-white text-xs font-semibold hover:text-gray-300 transition-colors z-20 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
           >
             MENU
@@ -173,6 +174,7 @@ export function ClickWheel({
           {/* Previous Button - Left with raised icon effect */}
           <button
             onClick={onPrevious}
+            aria-label="Previous track"
             className="absolute left-6 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 transition-colors z-20 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
           >
             <SkipBack size={20} fill="white" />
@@ -181,6 +183,7 @@ export function ClickWheel({
           {/* Next Button - Right with raised icon effect */}
           <button
             onClick={onNext}
+            aria-label="Next track"
             className="absolute right-6 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 transition-colors z-20 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
           >
             <SkipForward size={20} fill="white" />
@@ -188,6 +191,7 @@ export function ClickWheel({
 
           <button
             onClick={onPlayPause}
+            aria-label={isPlaying ? "Pause" : "Play"}
             className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white hover:text-gray-300 transition-colors z-20 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
@@ -202,6 +206,7 @@ export function ClickWheel({
           {/* Center Select Button with multi-layer depth */}
           <button
             onClick={onSelect}
+            aria-label="Select"
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90px] h-[90px] rounded-full bg-gradient-to-br from-[#4a4a52] via-[#3a3a42] to-[#2a2a32] shadow-[0_4px_12px_rgba(0,0,0,0.5),0_-1px_2px_rgba(255,255,255,0.1)_inset] transition-all active:scale-95 active:shadow-[0_2px_8px_rgba(0,0,0,0.6)_inset] z-10"
           >
             {/* Button top highlight */}

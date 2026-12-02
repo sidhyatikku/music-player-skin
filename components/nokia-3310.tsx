@@ -1,7 +1,7 @@
 "use client"
 
 import { useMusicPlayback } from "@/contexts/music-playback-context"
-import { musicLibrary, type Artist, type Album, type Song } from "@/lib/music-library"
+import type { Artist, Album, Song } from "@/lib/music-library"
 import { ChevronLeft, ChevronDown, ChevronUp, Play, Pause } from "lucide-react"
 import { useClickWheelSound } from "@/hooks/use-click-wheel-sound"
 import {
@@ -22,7 +22,7 @@ const getSongYear = (s: Song | null | undefined, album: Album | null | undefined
   (s as any)?.year ?? (album as any)?.year ?? ""
 
 export function Nokia3310({ isActive = true, deviceName = "Nokia 3310" }: { isActive?: boolean; deviceName?: string }) {
-  const { navigation, setNavigation, selectedIndex, setSelectedIndex, isPlaying, setIsPlaying } = useMusicPlayback()
+  const { navigation, setNavigation, selectedIndex, setSelectedIndex, isPlaying, setIsPlaying, musicLibrary } = useMusicPlayback()
   const { playClick } = useClickWheelSound()
 
   const getCurrentList = () => {
@@ -402,7 +402,7 @@ export function Nokia3310({ isActive = true, deviceName = "Nokia 3310" }: { isAc
 
           <div className="absolute bottom-[12px] left-1/2 -translate-x-1/2 w-[170px]">
             <div className="grid grid-cols-3 gap-x-2.5 gap-y-2">
-              {[
+              {([
                 ["1", ""],
                 ["2", "abc", handleUpPress],
                 ["3", "def"],
@@ -415,7 +415,7 @@ export function Nokia3310({ isActive = true, deviceName = "Nokia 3310" }: { isAc
                 ["*", "+"],
                 ["0", " "],
                 ["#", ""],
-              ].map(([num, letters, handler], i) => (
+              ] as Array<[string, string, (() => void)?]>).map(([num, letters, handler], i) => (
                 <button
                   key={i}
                   onClick={handler as (() => void) | undefined}

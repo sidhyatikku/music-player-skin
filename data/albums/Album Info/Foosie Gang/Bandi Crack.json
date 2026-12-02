@@ -1,0 +1,42 @@
+{
+  "title": "Bandi Crack",
+  "artist": "Foosie Gang, SangeetKir, PINNOCIO",
+  "year": 2023,
+  "release_date": "2023-08-11",
+  "type": "Single",
+  "description": null,
+  "genres": [
+    "desi hip hop",
+    "hindi hip hop"
+  ],
+  "genres_note": "Spotify artist genres (Spotify has no album genres)",
+  "tags": [],
+  "links": {
+    "deezer": null
+  },
+  "tracklist": {
+    "source": "spotify",
+    "edition": {
+      "title": "Bandi Crack",
+      "date": "2023-08-11"
+    },
+    "total_tracks": 1,
+    "total_length": "4:36",
+    "discs": [
+      {
+        "disc": 1,
+        "format": "Digital Media",
+        "title": null,
+        "tracks": [
+          {
+            "number": "1",
+            "title": "Bandi Crack",
+            "length": "4:36"
+          }
+        ]
+      }
+    ]
+  },
+  "details_source": "spotify",
+  "cover_file": "Album Art/Foosie Gang/Bandi Crack.jpg"
+}

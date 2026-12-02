@@ -11,6 +11,7 @@ import { SonyWalkmanNWA1000 } from "./sony-walkman-nw-a1000"
 import { MusicPlaybackProvider } from "@/contexts/music-playback-context"
 import { useClickWheelSound } from "@/hooks/use-click-wheel-sound"
 import { trackDeviceSwitch } from "@/lib/analytics"
+import type { AlbumSummary } from "@/lib/types"
 
 const BASE_WIDTH = 500 // reference width that ALL devices render within
 
@@ -33,7 +34,7 @@ const devices: Device[] = [
   },
 ]
 
-export function DeviceCarousel() {
+export function DeviceCarousel({ albums }: { albums: AlbumSummary[] }) {
   const [currentDeviceIndex, setCurrentDeviceIndex] = useState(2) // Start with iPod Classic (now at index 2)
   const [previousDeviceIndex, setPreviousDeviceIndex] = useState<number | null>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
@@ -105,7 +106,7 @@ export function DeviceCarousel() {
 
   if (vw === null || vh === null) {
     return (
-      <MusicPlaybackProvider>
+      <MusicPlaybackProvider albums={albums}>
         <div className="relative w-full h-screen flex items-center justify-center overflow-hidden px-4 md:px-0">
           {/* Empty placeholder while loading */}
         </div>
@@ -201,7 +202,7 @@ export function DeviceCarousel() {
   }
 
   return (
-    <MusicPlaybackProvider>
+    <MusicPlaybackProvider albums={albums}>
       <div className="relative w-full h-screen flex items-center justify-center overflow-hidden px-4 md:px-0">
         {/* Device Display Area */}
         <div className="relative flex items-center justify-center w-full">{renderedDevices}</div>

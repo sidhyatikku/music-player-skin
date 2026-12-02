@@ -1,7 +1,7 @@
 "use client"
 
 import { useMusicPlayback } from "@/contexts/music-playback-context"
-import { musicLibrary, type Artist, type Album, type Song } from "@/lib/music-library"
+import type { Artist, Album, Song } from "@/lib/music-library"
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Play, Pause, Music, User, Disc, Hash } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useClickWheelSound } from "@/hooks/use-click-wheel-sound"
@@ -37,6 +37,7 @@ export function SonyWalkmanNWA1000({
     volume,
     setVolume,
     playerRef,
+    musicLibrary,
   } = useMusicPlayback()
   const { playClick } = useClickWheelSound()
 

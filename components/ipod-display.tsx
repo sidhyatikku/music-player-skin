@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useMusicPlayback } from "@/contexts/music-playback-context"
-import { musicLibrary, type Artist, type Album, type Song } from "@/lib/music-library"
+import type { Artist, Album, Song } from "@/lib/music-library"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 type NavigationLevel = "artists" | "albums" | "songs" | "nowPlaying"
@@ -23,7 +23,7 @@ interface IPodDisplayProps {
 }
 
 export function IPodDisplay({ navigation, selectedIndex, isPlaying, volume, hideUI = false }: IPodDisplayProps) {
-  const { playerRef } = useMusicPlayback()
+  const { playerRef, musicLibrary } = useMusicPlayback()
   const selectedItemRef = useRef<HTMLDivElement>(null)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
@@ -52,6 +52,7 @@ export function IPodDisplay({ navigation, selectedIndex, isPlaying, volume, hide
   }, [selectedIndex])
 
   const formatTime = (seconds: number) => {
+    if (!Number.isFinite(seconds) || seconds <= 0) return "0:00"
     const mins = Math.floor(seconds / 60)
     const secs = Math.floor(seconds % 60)
     return `${mins}:${secs.toString().padStart(2, "0")}`
@@ -101,7 +102,7 @@ export function IPodDisplay({ navigation, selectedIndex, isPlaying, volume, hide
         <div className="space-y-0.5 overflow-y-auto h-[200px] scrollbar-hide pointer-events-none">
           {navigation.selectedArtist.albums.map((album, index) => (
             <div
-              key={`${navigation.selectedArtist.name}-${album.name}-${index}`}
+              key={`${album.id}-${index}`}
               ref={index === selectedIndex ? selectedItemRef : null}
               className={`text-[11px] px-2 py-1.5 flex items-center gap-2 rounded ${
                 index === selectedIndex
@@ -146,7 +147,7 @@ export function IPodDisplay({ navigation, selectedIndex, isPlaying, volume, hide
 
             return (
               <div
-                key={`${navigation.selectedAlbum.name}-${song.id}-${index}`}
+                key={`${song.id}-${index}`}
                 ref={index === selectedIndex ? selectedItemRef : null}
                 className={`text-[11px] px-2 py-1.5 rounded flex items-center gap-2 ${
                   isCursorSelected
